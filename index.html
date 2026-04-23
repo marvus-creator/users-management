@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<script>
+tailwind.config = {
+  darkMode: 'class'
+}
+</script>
+
+<title>Users Management</title>
+</head>
+
+<body class="bg-gray-100 text-black dark:bg-gray-950 dark:text-white min-h-screen p-6 transition-all duration-500">
+
+<div class="max-w-6xl mx-auto bg-white dark:bg-gray-900 border border-gray-400 dark:border-gray-700 shadow-xl rounded-lg overflow-hidden">
+
+  <!-- Header -->
+  <div class="border-b border-gray-400 dark:border-gray-700 p-4 flex justify-between items-center">
+    
+    <h1 class="text-xl font-bold">Users Management</h1>
+
+    <!-- Dark Mode -->
+    <button id="toggleBtn"
+    class="relative w-16 h-8 bg-gradient-to-r from-yellow-400 to-orange-500 dark:from-indigo-600 dark:to-blue-900 rounded-full shadow-lg transition-all duration-500">
+
+      <span class="absolute left-2 top-1 text-sm">☀️</span>
+      <span class="absolute right-2 top-1 text-sm">🌙</span>
+
+      <span id="circle"
+      class="absolute top-1 left-1 w-6 h-6 bg-white rounded-full shadow-md transition-all duration-500"></span>
+
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="grid md:grid-cols-2 gap-8 p-6">
+
+    <!-- Form -->
+    <div>
+      <h2 class="font-semibold text-lg mb-4">New User</h2>
+
+      <form id="userForm" class="space-y-4">
+
+        <div>
+          <label class="block mb-1">First Name</label>
+          <input id="fname" class="w-full border p-2 rounded bg-white dark:bg-gray-800">
+        </div>
+
+        <div>
+          <label class="block mb-1">Last Name</label>
+          <input id="lname" class="w-full border p-2 rounded bg-white dark:bg-gray-800">
+        </div>
+
+        <div>
+          <label class="block mb-1">Gender</label>
+          <label class="mr-4"><input type="radio" name="gender" value="Male"> Male</label>
+          <label><input type="radio" name="gender" value="Female"> Female</label>
+        </div>
+
+        <div>
+          <label class="block mb-1">Password</label>
+          <input id="password" type="password" class="w-full border p-2 rounded bg-white dark:bg-gray-800">
+        </div>
+
+        <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+          Submit
+        </button>
+
+        <p id="msg" class="text-sm font-medium"></p>
+
+      </form>
+    </div>
+
+    <!-- Table -->
+    <div>
+      <h2 class="font-semibold text-lg mb-4">Users List</h2>
+
+      <table class="w-full border text-sm">
+
+        <thead class="bg-gray-200 dark:bg-gray-800">
+          <tr>
+            <th class="border p-2">N°</th>
+            <th class="border p-2">First Name</th>
+            <th class="border p-2">Last Name</th>
+            <th class="border p-2">Gender</th>
+            <th class="border p-2">Status</th>
+            <th class="border p-2">Action</th>
+          </tr>
+        </thead>
+
+        <tbody id="tbody">
+          <tr>
+            <td class="border p-2">1</td>
+            <td class="border p-2">Levi</td>
+            <td class="border p-2">Gatimu</td>
+            <td class="border p-2">Male</td>
+            <td class="border p-2 text-green-600">Active</td>
+            <td class="border p-2">
+              <button class="removeBtn bg-red-500 text-white px-3 py-1 rounded-full">
+                Remove
+              </button>
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ADD USER
+// REPLACE YOUR OLD FORM SUBMIT CODE WITH THIS
+
+const form = document.getElementById("userForm");
+
+form.addEventListener("submit", function(e){
+  e.preventDefault();
+
+  let f = fname.value.trim();
+  let l = lname.value.trim();
+  let p = password.value.trim();
+  let g = document.querySelector('input[name="gender"]:checked');
+
+  let missing = [];
+
+// CHECK EMPTY FIELDS
+if(f == ""){
+  missing.push("First Name");
+}
+
+if(l == ""){
+  missing.push("Last Name");
+}
+
+if(!g){
+  missing.push("Gender");
+}
+
+if(p == ""){
+  missing.push("Password");
+}
+
+// SHOW MESSAGE
+if(missing.length > 0){
+
+  if(missing.length == 4){
+    msg.innerText = "Please fill all fields";
+  }else{
+    msg.innerText = "Please fill: " + missing.join(", ");
+  }
+
+  msg.className = "text-red-500";
+  return;
+}
+
+// ADD USER
+let tbody = document.getElementById("tbody");
+
+let row = tbody.insertRow();
+
+row.innerHTML = `
+<td class="border p-2">${tbody.rows.length}</td>
+<td class="border p-2">${f}</td>
+<td class="border p-2">${l}</td>
+<td class="border p-2">${g.value}</td>
+<td class="border p-2 text-green-600">Active</td>
+<td class="border p-2">
+<button class="removeBtn bg-red-500 text-white px-3 py-1 rounded-full">
+Remove
+</button>
+</td>
+`;
+
+msg.innerText = "User Added Successfully";
+msg.className = "text-green-500";
+
+form.reset();
+
+});
+
+
+// REMOVE WITH POPUP
+document.addEventListener("click", function(e){
+
+  if(e.target.classList.contains("removeBtn")){
+
+    let ask = confirm("Are you sure you want to remove this user?");
+
+    if(ask){
+      e.target.closest("tr").remove();
+    }
+
+  }
+
+});
+
+// DARK MODE
+const toggleBtn = document.getElementById("toggleBtn");
+const circle = document.getElementById("circle");
+
+toggleBtn.addEventListener("click", function(){
+
+  document.documentElement.classList.toggle("dark");
+
+  if(document.documentElement.classList.contains("dark")){
+    circle.style.transform = "translateX(32px)";
+  }else{
+    circle.style.transform = "translateX(0px)";
+  }
+
+});
+</script>
+
+</body>
+</html>
+```
